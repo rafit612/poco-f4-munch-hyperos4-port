@@ -285,3 +285,15 @@ System image with the signature fix and the call-speaker fix built offline (`sec
 Signature fix prepared offline (`tools/re/fix_framework_signatures.py`, `tools/re/fix_services_signatures.py`) and bytecode-verified on the phone with `dex2oat` (`tools/re/dex2oat_verify_on_phone.sh`, same class statuses as the originals); not flashed, see `docs/ROM_PHASE2_CHANGES.md` section E.
 Call audio: loudspeaker button sometimes only changes the screen (stale cached communication device in the port's `Telecom.apk`, the Xiaomi 17 reference re-reads it); evidence and planned fix in `docs/hardware/subsystems/CALL_SPEAKER_BUG.md`, not applied.
 Camera batch 1 of the owner's shots analysed: `docs/camera/SHOTS_2026-10-31_BATCH1.md` (back Portrait crash leaves 1440x1080 stubs; 6 videos kept).
+
+## 14. OpenCL compiler fix: CapCut export crash (2026-11-28, KernelSU module on the phone; vendor image built, not flashed)
+Every CapCut export aborted in the porter's Adreno 805 OpenCL compiler (`libadreno_compiler_cl.so`, E031.48.01.00,
+LLVM assert at link). CapCut's invisible watermark runs 8x8 DCT kernels (`fast_dct_8x8`, `matrix_multiply`) that this
+compiler cannot build; reproduced with a standalone test, so the app and the kernel are not at fault.
+Fix: official HyperOS 1 OpenCL stack (V@0502, compiler E031.37.12.07) for `libOpenCL.so`, `libCB.so`,
+`libllvm-qcom.so` (lib + lib64); GLES/Vulkan/libgsl stay 805. On the phone as KernelSU module `munch_opencl_fix`
+(bind mounts from post-fs-data, no metamodule on this KernelSU); CapCut export and camera verified.
+`secure_build/out_opencl/vendor.img` (base: T20261031b vendor_a, 6 files replaced, sha256 e546d171...) built with
+`build_tele.sh`; flash with `secure_build/flash_vendor_nowipe.sh` (then the module can be removed).
+Details, reproducers and the fetch script: `port_fixes/opencl_fix/README.md`. New tool: `tools/ota_partition_extract.py`
+(one partition from a remote OTA zip via HTTP Range, hash-verified).
