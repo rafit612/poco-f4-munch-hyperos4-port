@@ -1,0 +1,6 @@
+id=munch_opencl_fix
+name=POCO F4 OpenCL compiler fix
+version=1.0
+versionCode=1
+author=rafit612
+description=Replaces the crashing Adreno 805 OpenCL front end and compiler (E031.48.01.00 aborts on 8x8 DCT kernels, crashes CapCut export) with the official HyperOS 1 OS1.0.9.0 OpenCL stack (V@0502, compiler E031.37.12.07). GLES/Vulkan 805 untouched.
